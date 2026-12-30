@@ -1,0 +1,445 @@
+{
+ "version": "2026-12-30",
+ "as_of": "2026-12-30",
+ "review_status": "Compiled from secondary published sources, not reviewed by a lawyer or tax professional.",
+ "sources": [
+  "https://www.carwhere.com/car-sales-tax",
+  "https://riviantrackr.com/news/vehicle-trade-in-sales-tax-by-state-2026-guide/",
+  "https://carregistrationfee.com/articles/dealer-doc-fees-by-state",
+  "https://www.dmv.ca.gov/portal/file/26olin10-pdf/"
+ ],
+ "states": {
+  "AL": {
+   "name": "Alabama",
+   "tax_rate": "0.02",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "AK": {
+   "name": "Alaska",
+   "tax_rate": "0",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "No state tax; boroughs and cities may charge their own."
+  },
+  "AZ": {
+   "name": "Arizona",
+   "tax_rate": "0.056",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "AR": {
+   "name": "Arkansas",
+   "tax_rate": "0.065",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "129",
+    "high": "129",
+    "confidence": "agreed"
+   }
+  },
+  "CA": {
+   "name": "California",
+   "tax_rate": "0.0725",
+   "trade_in_credit": false,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "85",
+    "high": "85",
+    "confidence": "agreed"
+   },
+   "consumer_rules": [
+    {
+     "title": "California CARS Act (SB 766)",
+     "effective": "2026-10-01",
+     "summary": "Licensed dealers must state the total price in advertising for a specific vehicle and in their first written communication, must say that add-ons are optional, and may not charge for add-ons with no benefit. Buyers of used vehicles priced at $50,000 or less get three business days to cancel, subject to mileage and condition requirements.",
+     "source": "https://www.dmv.ca.gov/portal/file/26olin10-pdf/"
+    }
+   ]
+  },
+  "CO": {
+   "name": "Colorado",
+   "tax_rate": "0.029",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "CT": {
+   "name": "Connecticut",
+   "tax_rate": "0.0635",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "A higher rate of 7.75% applies above $50,000.",
+   "high_price_rate": {
+    "over": "50000",
+    "rate": "0.0775"
+   }
+  },
+  "DE": {
+   "name": "Delaware",
+   "tax_rate": "0",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "No sales tax, but a vehicle document fee of about 4.25% applies."
+  },
+  "DC": {
+   "name": "District of Columbia",
+   "tax_rate": null,
+   "trade_in_credit": false,
+   "confidence": "disputed",
+   "note": "Excise tax depends on vehicle weight and fuel economy, so no single rate applies. Enter the rate yourself."
+  },
+  "FL": {
+   "name": "Florida",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "GA": {
+   "name": "Georgia",
+   "tax_rate": "0.07",
+   "trade_in_credit": true,
+   "confidence": "disputed",
+   "note": "Title ad valorem tax (TAVT). Published sources disagree between 6.6% and 7%."
+  },
+  "HI": {
+   "name": "Hawaii",
+   "tax_rate": "0.04",
+   "trade_in_credit": false,
+   "confidence": "disputed",
+   "note": "General excise tax. Published sources disagree on whether a trade-in reduces it."
+  },
+  "ID": {
+   "name": "Idaho",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "IL": {
+   "name": "Illinois",
+   "tax_rate": "0.0625",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "347",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "IN": {
+   "name": "Indiana",
+   "tax_rate": "0.07",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "230",
+    "high": "261.72",
+    "confidence": "disputed"
+   }
+  },
+  "IA": {
+   "name": "Iowa",
+   "tax_rate": "0.05",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "180",
+    "high": "180",
+    "confidence": "agreed"
+   }
+  },
+  "KS": {
+   "name": "Kansas",
+   "tax_rate": "0.065",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "KY": {
+   "name": "Kentucky",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "Usage tax; conditions apply to the trade-in credit on used vehicles.",
+   "doc_fee_cap": {
+    "low": "450",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "LA": {
+   "name": "Louisiana",
+   "tax_rate": "0.05",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "200",
+    "high": "436",
+    "confidence": "disputed"
+   }
+  },
+  "ME": {
+   "name": "Maine",
+   "tax_rate": "0.055",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "MD": {
+   "name": "Maryland",
+   "tax_rate": "0.065",
+   "trade_in_credit": true,
+   "confidence": "disputed",
+   "note": "Titling tax. Published sources disagree between 6% and 6.5%.",
+   "doc_fee_cap": {
+    "low": "500",
+    "high": "800",
+    "confidence": "disputed"
+   }
+  },
+  "MA": {
+   "name": "Massachusetts",
+   "tax_rate": "0.0625",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "MI": {
+   "name": "Michigan",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "The trade-in credit is capped each year; the 2026 cap is $12,000.",
+   "doc_fee_cap": {
+    "low": "260",
+    "high": "280",
+    "confidence": "disputed"
+   },
+   "trade_in_credit_cap": {
+    "2026": "12000"
+   }
+  },
+  "MN": {
+   "name": "Minnesota",
+   "tax_rate": "0.06875",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "125",
+    "high": "350",
+    "confidence": "disputed"
+   }
+  },
+  "MS": {
+   "name": "Mississippi",
+   "tax_rate": "0.05",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "MO": {
+   "name": "Missouri",
+   "tax_rate": "0.04225",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "599",
+    "high": "620.79",
+    "confidence": "disputed"
+   }
+  },
+  "MT": {
+   "name": "Montana",
+   "tax_rate": "0",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "NE": {
+   "name": "Nebraska",
+   "tax_rate": "0.055",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "NV": {
+   "name": "Nevada",
+   "tax_rate": "0.0685",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "NH": {
+   "name": "New Hampshire",
+   "tax_rate": "0",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "NJ": {
+   "name": "New Jersey",
+   "tax_rate": "0.06625",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "NM": {
+   "name": "New Mexico",
+   "tax_rate": "0.04",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "Motor vehicle excise tax."
+  },
+  "NY": {
+   "name": "New York",
+   "tax_rate": "0.04",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "175",
+    "high": "175",
+    "confidence": "agreed"
+   }
+  },
+  "NC": {
+   "name": "North Carolina",
+   "tax_rate": "0.03",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "Highway use tax."
+  },
+  "ND": {
+   "name": "North Dakota",
+   "tax_rate": "0.05",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "OH": {
+   "name": "Ohio",
+   "tax_rate": "0.0575",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "250",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "OK": {
+   "name": "Oklahoma",
+   "tax_rate": "0.045",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "Excise tax with separate sales tax portion; rules differ for new and used vehicles."
+  },
+  "OR": {
+   "name": "Oregon",
+   "tax_rate": "0",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "115",
+    "high": "250",
+    "confidence": "disputed"
+   }
+  },
+  "PA": {
+   "name": "Pennsylvania",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "490",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "RI": {
+   "name": "Rhode Island",
+   "tax_rate": "0.07",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "400",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "SC": {
+   "name": "South Carolina",
+   "tax_rate": "0.05",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "note": "Infrastructure maintenance fee capped at $500.",
+   "tax_cap": "500"
+  },
+  "SD": {
+   "name": "South Dakota",
+   "tax_rate": "0.04",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "TN": {
+   "name": "Tennessee",
+   "tax_rate": "0.07",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "TX": {
+   "name": "Texas",
+   "tax_rate": "0.0625",
+   "trade_in_credit": true,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "225",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "UT": {
+   "name": "Utah",
+   "tax_rate": "0.061",
+   "trade_in_credit": true,
+   "confidence": "disputed",
+   "note": "Published sources disagree between 4.85% (state only) and 6.1% (with statewide local portion)."
+  },
+  "VT": {
+   "name": "Vermont",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "VA": {
+   "name": "Virginia",
+   "tax_rate": "0.0415",
+   "trade_in_credit": false,
+   "confidence": "secondary",
+   "doc_fee_cap": {
+    "low": "899",
+    "high": null,
+    "confidence": "disputed"
+   }
+  },
+  "WA": {
+   "name": "Washington",
+   "tax_rate": "0.07",
+   "trade_in_credit": true,
+   "confidence": "disputed",
+   "note": "Published sources disagree between 6.5% and 7%, depending on whether the vehicle surcharge is included.",
+   "doc_fee_cap": {
+    "low": "200",
+    "high": "200",
+    "confidence": "agreed"
+   }
+  },
+  "WV": {
+   "name": "West Virginia",
+   "tax_rate": "0.06",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "WI": {
+   "name": "Wisconsin",
+   "tax_rate": "0.05",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  },
+  "WY": {
+   "name": "Wyoming",
+   "tax_rate": "0.04",
+   "trade_in_credit": true,
+   "confidence": "secondary"
+  }
+ }
+}
