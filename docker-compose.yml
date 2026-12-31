@@ -112,7 +112,8 @@ configs:
   metrics-token: { content: "${DD_METRICS_TOKEN:-unset}" }
 
 secrets:
-  ca: { file: "${DD_BUILD_CA:-/dev/null}" }
+  # Empty by default. It must be inside this folder, because Docker asks before it reads files elsewhere.
+  ca: { file: "${DD_BUILD_CA:-./infrastructure/no-extra-ca.pem}" }
 
 networks:
   front: {}

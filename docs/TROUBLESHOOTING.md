@@ -17,7 +17,7 @@
 | Everyone shares one rate limit | `DD_TRUSTED_PROXY_HOPS` is too low, so all requests seem to come from the proxy. |
 | "The service is busy" on every request | Redis is down. The API refuses requests rather than run without limits. |
 | Documents fail to open after a move | `DD_ENCRYPTION_KEYS` differs from the key they were saved with. |
-| Image build fails on certificates | Your network inspects TLS. Set `DD_BUILD_CA` to its certificate file. |
+| Image build fails on certificates | Your network inspects TLS. Copy its certificate file into this folder and set `DD_BUILD_CA` to the path. |
 | `backup.sh` finds no service | Set `COMPOSE_PROJECT_NAME` to the name the stack was started with. |
 | The desktop app will not connect | It needs `https`, except for `localhost`. Open the address in a browser first. |
 | macOS or Windows warns about the app | The package is unsigned. See [DEPLOYMENT.md](DEPLOYMENT.md#desktop-app). |
