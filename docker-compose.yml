@@ -1,0 +1,129 @@
+# Production stack. Copy .env.example to .env and fill it in first. For a local trial with invented data:
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+name: dealerdefense
+
+x-backend: &backend
+  build:
+    context: backend
+    secrets: [ca]
+  image: ${DD_API_IMAGE:-dealerdefense-api}
+  env_file: [{ path: .env, required: false }]
+  environment: &backend-env
+    DD_ENVIRONMENT: production
+    DD_DATABASE_URL: postgresql://dealerdefense:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/dealerdefense
+    DD_REDIS_URL: redis://redis:6379/0
+    DD_STORAGE_DIR: /srv/var/storage
+    DD_TRUSTED_PROXY_HOPS: "1"
+  volumes: ["storage:/srv/var/storage"]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options: { max-size: 20m, max-file: "5" }
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { DD_SITE_ADDRESS: "${DD_SITE_ADDRESS:-localhost}" }
+    volumes: ["./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data", "caddy-config:/config"]
+    depends_on: { api: { condition: service_healthy }, web: { condition: service_started } }
+    networks: [front]
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      secrets: [ca]
+    image: ${DD_WEB_IMAGE:-dealerdefense-web}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [front]
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    <<: *backend
+    networks: [front, back]
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "dealerdefense.workers.main"]
+    # A worker finishes the job in hand before it stops.
+    stop_grace_period: 60s
+    networks: [front, back]
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+
+  migrate:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && python -m dealerdefense.cli seed"]
+    restart: "no"
+    networks: [back]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: dealerdefense, POSTGRES_DB: dealerdefense, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U dealerdefense"], interval: 5s, timeout: 3s, retries: 20 }
+    networks: [back]
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20 }
+    networks: [back]
+    restart: unless-stopped
+
+  # docker compose --profile scan up, with DD_CLAMAV_HOST=clamav in .env
+  clamav:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    volumes: ["clamav:/var/lib/clamav"]
+    networks: [front, back]
+    restart: unless-stopped
+
+  # docker compose --profile monitoring up, with DD_METRICS_TOKEN in .env. Reach it through an SSH tunnel.
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    profiles: [monitoring]
+    configs:
+      - { source: metrics-token, target: /etc/prometheus/token }
+    volumes: ["./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./infrastructure/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro", "prometheus:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [front, back]
+    restart: unless-stopped
+
+configs:
+  metrics-token: { content: "${DD_METRICS_TOKEN:-unset}" }
+
+secrets:
+  # Empty by default. It must be inside this folder, because Docker asks before it reads files elsewhere.
+  ca: { file: "${DD_BUILD_CA:-./infrastructure/no-extra-ca.pem}" }
+
+networks:
+  front: {}
+  # No route to the internet, so the databases cannot be reached from outside or call out.
+  back: { internal: true }
+
+volumes:
+  postgres: {}
+  storage: {}
+  caddy-data: {}
+  caddy-config: {}
+  clamav: {}
+  prometheus: {}

@@ -1,0 +1,70 @@
+[project]
+name = "dealerdefense"
+version = "0.1.0"
+description = "DealerDefense API, agents and workers"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "anthropic>=2.25.0",
+    "argon2-cffi>=25.1.0",
+    "cryptography>=51.0.1",
+    "defusedxml>=0.7.1",
+    "email-validator>=2.4.0",
+    "fastapi>=0.170.8",
+    "httpx>=0.29.0",
+    "pillow>=13.0.0",
+    "prometheus-client>=0.27.0",
+    "psycopg[binary]>=3.3.11",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.2",
+    "pypdfium2>=5.16.1",
+    "pytesseract>=0.3.13",
+    "python-docx>=1.2.0",
+    "python-multipart>=0.0.37",
+    "redis>=8.2.1",
+    "reportlab>=5.2.0",
+    "sentry-sdk[fastapi]>=3.1.0",
+    "sqlalchemy>=2.1.10",
+    "stripe>=17.2.0",
+    "uvicorn[standard]>=0.58.0",
+    "zipcodes>=3.0.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dealerdefense"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DTZ"]
+ignore = ["B008", "S101", "E501"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "DTZ"]
+"migrations/*" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+check_untyped_defs = true
+files = ["dealerdefense"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.8",
+]

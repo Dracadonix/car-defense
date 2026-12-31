@@ -1,0 +1,33 @@
+{
+  "name": "dealerdefense",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tests/e2e"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @dealerdefense/web",
+    "build": "npm run build -w @dealerdefense/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "types": "openapi-typescript packages/shared-types/openapi.json -o packages/shared-types/src/api.gen.ts",
+    "e2e": "npm run e2e -w @dealerdefense/e2e --"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@next/eslint-plugin-next": "16.5.3",
+    "eslint": "^9.39.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "openapi-typescript": "7.13.0",
+    "playwright-core": "1.63.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}

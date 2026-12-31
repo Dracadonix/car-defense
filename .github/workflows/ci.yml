@@ -1,0 +1,81 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services: &postgres
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: dealerdefense, POSTGRES_PASSWORD: dealerdefense, POSTGRES_DB: dealerdefense_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U dealerdefense" --health-interval 5s --health-timeout 3s --health-retries 20
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
+      # The same Python as the production image.
+      - run: uv sync --frozen --python 3.12
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest -n auto
+      - name: The published API description is current
+        run: |
+          uv run python -m dealerdefense.cli openapi /tmp/openapi.json
+          diff -q /tmp/openapi.json ../packages/shared-types/openapi.json
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - name: The generated types are current
+        run: npm run types && git diff --exit-code packages/shared-types/src/api.gen.ts
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services: *postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr xvfb
+      - run: uv sync --frozen --python 3.12 --directory backend
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - run: npm run build -w @dealerdefense/desktop
+      - run: xvfb-run -a npx playwright test --trace off
+        working-directory: tests/e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: playwright-report, path: tests/e2e/playwright-report, retention-days: 7 }
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait --wait-timeout 180 postgres redis api web worker caddy
+        env: { POSTGRES_PASSWORD: ci }
+      - run: curl -fsS --retry 10 --retry-all-errors http://localhost:8080/api/health/ready && curl -fsS -o /dev/null http://localhost:8080/login
+      - if: failure()
+        run: docker compose logs --tail 100
+        env: { POSTGRES_PASSWORD: ci }
