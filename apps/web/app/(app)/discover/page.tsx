@@ -101,12 +101,20 @@ export default function Page() {
       else if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) el.value = String(v);
     }
   };
-  // Links from notifications open a saved search directly.
+  // Links from notifications open a saved search, and buying profiles pass their criteria along.
   const opened = useRef(false);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("search");
+    if (opened.current) return;
+    const query = new URLSearchParams(window.location.search);
+    const id = query.get("search");
+    if (!id && query.size) {
+      opened.current = true;
+      fill({ zip_code: me.user.zip_code ?? "", ...Object.fromEntries(query) });
+      form.current?.requestSubmit();
+      return;
+    }
     const s = searches.data?.find((x) => x.id === id);
-    if (!s || opened.current) return;
+    if (!s) return;
     opened.current = true;
     fill(s.criteria);
     void run(s.criteria as SearchCriteria);
@@ -127,8 +135,8 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Find a vehicle" actions={<Button variant="secondary" onClick={() => setAdding(true)}>Add a vehicle by hand</Button>} />
-      <div className="grid items-start gap-6 xl:grid-cols-[22rem_minmax(0,1fr)] 3xl:grid-cols-[22rem_minmax(0,1fr)_24rem]">
-        <Panel title="Search">
+      <div className="grid items-start gap-6 xl:grid-cols-[22rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] 3xl:grid-cols-[22rem_minmax(0,1fr)_24rem]">
+        <Panel title="Search" className="xl:row-span-2">
           <form ref={form} onSubmit={submit} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <TextField label="Make" name="make" placeholder="Honda" maxLength={60} />

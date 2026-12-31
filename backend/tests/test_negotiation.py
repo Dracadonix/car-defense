@@ -87,6 +87,19 @@ def test_approval_mode_waits_then_sends(pro):
     assert after[0]["policy"]["edited"] is True
 
 
+def test_acting_on_a_message_clears_its_to_do_item(pro):
+    neg = demo_negotiation(pro, mode="approval_required", dealers=1)
+    pro.post(f"/negotiations/{neg['id']}/start")
+    run_jobs()
+
+    def todo():
+        return [n for n in pro.get("/dashboard")["actions"] if n["kind"] == "approval"]
+
+    assert len(todo()) == 1
+    pro.post(f"/messages/{pro.get(f'/negotiations/{neg["id"]}')['threads'][0]['messages'][0]['id']}/reject")
+    assert todo() == []
+
+
 def test_approval_cannot_exceed_mandate(pro):
     n = demo_negotiation(pro, mode="approval_required", dealers=1)
     pro.post(f"/negotiations/{n['id']}/start")

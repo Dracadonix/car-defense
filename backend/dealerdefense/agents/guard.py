@@ -38,10 +38,18 @@ def injection_signals(text: str) -> list[str]:
     return hits
 
 
+def mask_identifiers(text: str) -> str:
+    """Hides Social Security, card and bank numbers before text leaves for the model. No agent needs them."""
+    text = re.sub(r"\b\d{3}[- ]\d{2}[- ]\d{4}\b", "[hidden]", text)
+    text = re.sub(r"(?i)\b((?:ssn|social security)\b\D{0,20})\d{4,9}\b", r"\1[hidden]", text)
+    text = re.sub(r"(?i)\b((?:routing|account|acct|iban)\b\D{0,20})\d{6,17}\b", r"\1[hidden]", text)
+    return _LUHN_CANDIDATE.sub(lambda m: "[hidden]" if _luhn(re.sub(r"\D", "", m.group(0))) else m.group(0), text)
+
+
 def wrap_untrusted(label: str, text: str) -> str:
-    """JSON-encodes external text inside a random boundary, so its content cannot close the block."""
+    """JSON-encodes external text inside a random boundary, so its content cannot close the block. Identity numbers are masked."""
     nonce = secrets.token_hex(8)
-    return f"<untrusted_{nonce} source={json.dumps(label)}>\n{json.dumps(clean_untrusted(text), ensure_ascii=False)}\n</untrusted_{nonce}>"
+    return f"<untrusted_{nonce} source={json.dumps(label)}>\n{json.dumps(mask_identifiers(clean_untrusted(text)), ensure_ascii=False)}\n</untrusted_{nonce}>"
 
 
 _MONEY = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(\s?k\b)?|\b(\d{1,3}(?:,\d{3})+)(\.\d{2})?\b|\b(\d{1,3}(?:\.\d)?)\s?k\b|\b(\d{4,7}\.\d{2})\b", re.I)

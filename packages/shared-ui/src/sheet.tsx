@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { chargeClass } from "./display";
 import { cx, money, signedMoney, type Num } from "./format";
+import { chargeClass } from "./shared";
 
 export interface SheetLine { label: string; amount: Num; group?: string; formula?: string; charge_class?: string | null; note?: ReactNode }
 

@@ -164,3 +164,12 @@ def test_fee_limit_and_configuration():
     assert plan(replace(over, asked_fees=True)).stop == "needs_user"
     assert plan(replace(over, dealer_fees=D(400))).stop == "offer_acceptable"
     assert plan(replace(BASE, configuration_ok=False)).stop == "needs_user"
+
+
+def test_identity_numbers_are_masked_before_text_reaches_the_model():
+    from dealerdefense.agents.guard import wrap_untrusted
+
+    out = wrap_untrusted("uploaded document", "Buyer SSN 123-45-6789\nCard 4111 1111 1111 1111\nAccount number: 000123456789\nVIN 1HGCM82633A004352\nTotal $31,250.00")
+    for secret in ("123-45-6789", "4111", "000123456789"):
+        assert secret not in out
+    assert "1HGCM82633A004352" in out and "$31,250.00" in out

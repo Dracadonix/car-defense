@@ -1,7 +1,8 @@
 "use client";
-import { AlertTriangle, CheckCircle2, CircleHelp, Info, Loader2, OctagonAlert, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, Loader2, OctagonAlert, X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cx } from "./format";
+import { chargeClass } from "./shared";
 
 export type Tone = "neutral" | "accent" | "good" | "warn" | "bad";
 const tones: Record<Tone, string> = {
@@ -102,7 +103,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, showCaption }: { 
           {rows.map((r, i) => (
             <tr key={rowKey(r, i)} className="border-b border-line last:border-0">
               {columns.map((c) => c.rowHeader
-                ? <th key={c.key} scope="row" className="px-4 py-2.5 text-left font-medium">{c.cell(r)}</th>
+                ? <th key={c.key} scope="row" className="min-w-36 px-4 py-2.5 text-left align-top font-medium">{c.cell(r)}</th>
                 : <td key={c.key} className={cx("px-4 py-2.5 align-top", c.align === "right" && "num text-right whitespace-nowrap")}>{c.cell(r)}</td>)}
             </tr>
           ))}
@@ -161,11 +162,6 @@ const severity: Record<string, { tone: Tone; label: string; Icon: typeof Info }>
   low: { tone: "neutral", label: "Note", Icon: Info },
   info: { tone: "neutral", label: "Note", Icon: Info },
 };
-const classes: Record<string, string> = {
-  legally_required: "Usually required by law", manufacturer_required: "Set by the manufacturer", dealer_imposed: "Set by the dealer", optional_product: "Optional product", negotiable_product: "Negotiable", unverified: "Unverified charge",
-};
-export const chargeClass = (c: string | null | undefined): string | null => (c ? classes[c] ?? null : null);
-
 /** A warning always shows its reason and the words it is based on. */
 export function FindingList({ findings }: { findings: Finding[] }) {
   return (

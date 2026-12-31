@@ -97,6 +97,7 @@ export default function Page() {
   const a = useAction();
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("listing");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address bar is only readable after mounting
     if (id) get<VehicleDetail>(`/vehicles/${encodeURIComponent(id)}`).then(setCar, () => setCar(null)); else setCar(null);
   }, []);
   return (

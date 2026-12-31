@@ -48,6 +48,7 @@ from ...services import analytics, audit, pricing, usage, vehicles
 from ...services import negotiation as engine
 from ...services.money import D, jsonable, usd
 from ...services.negotiation_strategy import suggest_limits
+from ...services.notify import resolve
 from ...services.ownership import owned, visible_dealership, visible_listing
 from ..deps import CurrentUser, Db, heavy
 
@@ -219,6 +220,8 @@ def _transition(db, user, negotiation_id: uuid.UUID, allowed: tuple[NegotiationS
     if neg.status not in allowed:
         raise Conflict(f"This negotiation is {neg.status}")
     neg.status = to.value
+    if to in (NegotiationStatus.completed, NegotiationStatus.cancelled):
+        resolve(db, user.id, engine.link(neg.id))
     audit.record(db, user.id, "user", label, f"Negotiation {to.value}", negotiation_id=neg.id)
     return neg
 

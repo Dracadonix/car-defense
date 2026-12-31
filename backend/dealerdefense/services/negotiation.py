@@ -33,7 +33,7 @@ from .fees import classify_charge
 from .money import D, cents, jsonable
 from .negotiation_policy import Context, Mandate, Proposal, Ruling, evaluate
 from .negotiation_strategy import Situation, compose, plan
-from .notify import notify
+from .notify import notify, resolve
 
 # A message counts against the limit from the moment it is allowed to leave.
 COUNTED = (MessageStatus.approved, MessageStatus.queued, MessageStatus.ready_to_send, MessageStatus.sent, MessageStatus.failed, "sending")
@@ -267,6 +267,7 @@ def approve(db: Session, user: User, message: Message, *, subject: str | None, b
         raise Invalid("This message cannot be sent: " + "; ".join(ruling.reasons), details={"codes": ruling.codes, "reasons": ruling.reasons})
     message.policy = {**message.policy, **ruling.as_dict(), "approved_by_user": True, "edited": edited}
     message.status = MessageStatus.approved.value
+    resolve(db, neg.user_id, link(neg.id), "approval", about=thread.dealership.name)
     dispatch(db, neg, thread, message)
     return message
 
@@ -276,6 +277,8 @@ def reject(db: Session, user: User, message: Message) -> None:
         raise Conflict("This message can no longer be rejected")
     message.status, message.error = MessageStatus.rejected.value, "Rejected by you"
     thread = db.get(DealerThread, message.thread_id)
+    if thread:
+        resolve(db, user.id, link(thread.negotiation_id), "approval", "ready_to_send", about=thread.dealership.name)
     audit.record(db, user.id, "user", "reject_message", "Rejected a message", negotiation_id=thread.negotiation_id if thread else None, thread_id=message.thread_id, data={"message_id": str(message.id)})
 
 
@@ -308,6 +311,7 @@ def dispatch(db: Session, neg: Negotiation, thread: DealerThread, message: Messa
 
 
 def mark_sent(db: Session, neg: Negotiation, thread: DealerThread, message: Message, actor: str = "system") -> None:
+    resolve(db, neg.user_id, link(neg.id), "ready_to_send", about=thread.dealership.name)
     message.status, message.sent_at = MessageStatus.sent.value, utcnow()
     if thread.status != ThreadStatus.declined or message.action_type != ActionType.decline_offer:
         thread.status = (ThreadStatus.declined if message.action_type == ActionType.decline_offer else ThreadStatus.awaiting_dealer).value

@@ -2,18 +2,10 @@
 import { Loader2 } from "lucide-react";
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "./format";
+import { buttonClass, type ButtonVariant } from "./shared";
 
-type Variant = "primary" | "secondary" | "quiet" | "danger";
-const base = "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-[0.95rem] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-55";
-const variants: Record<Variant, string> = {
-  primary: "bg-accent-fill text-white hover:bg-accent-fill-hover",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-raised",
-  quiet: "text-accent hover:bg-accent-soft px-3",
-  danger: "border border-bad text-bad hover:bg-bad-soft",
-};
-export const buttonClass = (variant: Variant = "primary", extra?: string) => cx(base, variants[variant], extra);
 
-export function Button({ variant = "primary", busy, className, children, type = "button", disabled, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean }) {
+export function Button({ variant = "primary", busy, className, children, type = "button", disabled, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; busy?: boolean }) {
   return (
     <button type={type} className={buttonClass(variant, className)} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>
       {busy && <Loader2 aria-hidden className="size-4 animate-spin" />}

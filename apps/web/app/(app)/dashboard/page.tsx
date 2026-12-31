@@ -57,7 +57,7 @@ function Content({ d }: { d: Dashboard }) {
             {d.document_alerts.length ? <ul className="divide-y divide-line">{d.document_alerts.map((a) => <li key={a.id}><Link href={`/documents/${a.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-raised"><span className="min-w-0 truncate">{a.filename}</span>{a.status === "failed" ? <Badge tone="bad">Could not be read</Badge> : a.discrepancies ? <Badge tone="bad">{a.discrepancies} differences</Badge> : a.high ? <Badge tone="warn">{a.high} important</Badge> : <Badge>Notes</Badge>}</Link></li>)}</ul> : <EmptyState title="Nothing to review" />}
           </Panel>
           <Panel title="Your research">
-            <ul className="space-y-2"><li><Link className="link" href="/discover#saved">{d.saved_vehicles} saved vehicles</Link></li><li><Link className="link" href="/discover#searches">{d.saved_searches} saved searches</Link></li></ul>
+            <ul className="space-y-2"><li><Link className="link" href="/discover#saved">{d.saved_vehicles} saved {d.saved_vehicles === 1 ? "vehicle" : "vehicles"}</Link></li><li><Link className="link" href="/discover#searches">{d.saved_searches} saved {d.saved_searches === 1 ? "search" : "searches"}</Link></li></ul>
           </Panel>
         </div>
       </div>
