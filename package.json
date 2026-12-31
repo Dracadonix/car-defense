@@ -2,8 +2,14 @@
   "name": "dealerdefense",
   "version": "0.1.0",
   "private": true,
-  "workspaces": ["apps/*", "packages/*", "tests/e2e"],
-  "engines": { "node": ">=22.12" },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tests/e2e"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "npm run dev -w @dealerdefense/web",
     "build": "npm run build -w @dealerdefense/web",
@@ -20,6 +26,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.0.0",
     "openapi-typescript": "7.13.0",
+    "playwright-core": "1.63.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.0"
   }

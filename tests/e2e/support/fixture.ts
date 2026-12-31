@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { call } from "./helpers.ts";
+import { at, call } from "./helpers.ts";
 
 type Row = { id: string; price: string | null; dealership?: { id: string } };
 type Neg = { id: string; threads: { id: string; dealership: { id: string }; messages: { id: string; status: string; direction: string }[] }[] };
@@ -27,8 +27,8 @@ export async function populate(page: Page) {
   for (const t of (await read()).threads) for (const m of t.messages) if (m.status === "pending_approval") await call(page, "POST", `/messages/${m.id}/approve`, {});
   await expect.poll(async () => (await read()).threads.every((t) => t.messages.some((m) => m.direction === "inbound") && t.messages.at(-1)!.direction === "outbound"), { timeout: 40_000 }).toBe(true);
   const thread = (await read()).threads[0]!;
-  const token = ((await (await page.request.get("/api/auth/me")).json()) as { csrf_token: string }).csrf_token;
-  const up = await page.request.post("/api/documents", { headers: { "X-CSRF-Token": token, Origin: new URL(page.url()).origin }, multipart: { doc_type: "purchase_agreement", negotiation_id: id, thread_id: thread.id, file: { name: "agreement.txt", mimeType: "text/plain", buffer: Buffer.from("PURCHASE AGREEMENT\nVehicle price: $58,000.00\nDocumentation fee: $367.00\nPaint protection package: $1,495.00\nVIN etching: $299.00\nSales tax: $4,200.00\nTotal out-the-door price: $64,361.00\nAPR: 9.9%\nTerm: 72 months\n") } } });
+  const token = ((await (await page.request.get(at(page, "/api/auth/me"))).json()) as { csrf_token: string }).csrf_token;
+  const up = await page.request.post(at(page, "/api/documents"), { headers: { "X-CSRF-Token": token, Origin: new URL(page.url()).origin }, multipart: { doc_type: "purchase_agreement", negotiation_id: id, thread_id: thread.id, file: { name: "agreement.txt", mimeType: "text/plain", buffer: Buffer.from("PURCHASE AGREEMENT\nVehicle price: $58,000.00\nDocumentation fee: $367.00\nPaint protection package: $1,495.00\nVIN etching: $299.00\nSales tax: $4,200.00\nTotal out-the-door price: $64,361.00\nAPR: 9.9%\nTerm: 72 months\n") } } });
   const doc = ((await up.json()) as { id: string }).id;
   await expect.poll(async () => (await call<{ status: string }>(page, "GET", `/documents/${doc}`)).body.status, { timeout: 30_000 }).toBe("ready");
   await call(page, "POST", "/trade-ins", { vehicle: { year: 2017, make: "Toyota", model: "Camry", mileage: 84000, condition: "good", accident_history: "none", service_history: "partial" }, loan_balance: "9500", offers: [{ source: "Lakeside", kind: "dealer", amount: "12000", purchase_price_with_trade: "33500", purchase_price_without_trade: "31000" }, { source: "Online buyer", kind: "instant_offer", amount: "10800" }] });
