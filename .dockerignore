@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/dist
+**/release
+**/test-results
+**/.storage
+.git
+.env
+.env.*
+backend
+docs

@@ -1,0 +1,13 @@
+# Local trial on http://localhost:8080 with invented cars and simulated dealerships. Never expose this one.
+services:
+  caddy:
+    ports: !override ["127.0.0.1:8080:80"]
+    environment: { DD_SITE_ADDRESS: "http://localhost" }
+  api: &demo
+    environment:
+      DD_ENVIRONMENT: development
+      DD_APP_URL: http://localhost:8080
+      DD_DEMO_DATA: "true"
+      DD_REQUIRE_EMAIL_VERIFICATION: "false"
+  worker: *demo
+  migrate: *demo
