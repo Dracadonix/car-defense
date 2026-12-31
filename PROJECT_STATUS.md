@@ -1,34 +1,87 @@
 # Project status
 
-**Paused on 2026-12-30 at Lime's request.** Nothing further starts until Lime says to resume.
-This is work in progress. It is not production-ready.
+Updated 2026-12-31. **Not production-ready.** The software is built and tested against stand-ins, but no paid or credentialed service has been tried for real, and no lawyer has reviewed the legal text.
 
-## Written and tested
+## Completed and tested
 
-- Backend (`backend/`): accounts, vehicle research, pricing, market comparison, dealerships, negotiation policy and engine, Claude agents with a rules fallback, documents, financing, trade-in, reports, billing, admin and the job worker.
-- Backend tests (`backend/tests/`) cover calculations, authorization limits, all negotiation modes, user isolation, prompt injection, malicious uploads, provider adapters, Stripe webhooks and the full buying journey through the API. Every test passed in its latest run. They were run in groups, with failures re-run after each fix, so one full run of the suite is still to do.
+| Area | Tested by |
+|---|---|
+| Accounts, sessions, recovery, export, deletion | Backend and browser tests |
+| Vehicle search, comparison, saved searches, price alerts | Backend and browser tests, with invented cars |
+| Out-the-door price, state tax rules, fee classes, market estimate | Unit tests |
+| Loans, leases, refinancing, trade-in equity | Unit and browser tests |
+| Negotiation in all three modes, send policy, audit trail | Backend tests, including attempts to exceed every limit |
+| Document reading (PDF, DOCX, TXT, images), discrepancies | Backend and browser tests |
+| Reports, analytics, plans, usage limits, administration | Backend and browser tests |
+| Web app in dark and light, desktop and phone | Browser tests on every page, with accessibility checks |
+| Desktop app | Driven end to end on Linux. The Linux package starts |
+| Docker stack in demo and production mode | Run locally, with HTTPS, a non-root user and rate limits checked |
+| Backup | Made with `backup.sh` and loaded into an empty stack, where an encrypted document opened |
 
-## Written, not yet built or tested
+## Written but not run
 
-- `packages/shared-types`, `packages/shared-config`, `packages/shared-ui` (design system and charts).
-- `apps/web`: landing, sign-in pages, app shell, dashboard, vehicle search, vehicle details, price check and dealerships. The app has never been built or opened in a browser.
+- `scripts/restore.sh` itself. The restore above was done by hand with the same tools.
+- The Prometheus and ClamAV containers. The metrics endpoint and the scanner protocol are tested.
+- Windows and macOS desktop packages, until the Release workflow has built them. Nobody has opened either one.
+- Error reporting to Sentry.
 
-## Not started
+## Simulated
 
-- Web pages: negotiations (list, new, detail), documents (list, detail), financing, trade-in, reports, settings, account, admin, privacy and terms. The navigation already links to these.
-- Desktop app (`apps/desktop` holds only a package file), browser end-to-end and accessibility tests, frontend unit tests, ESLint config.
-- Dockerfiles, Compose file, `.env.example`, CI, monitoring config, and the documentation set.
+- Demonstration cars and dealerships are invented and labelled. Replies come from a script and are stored as simulated.
+- Claude, MarketCheck, NHTSA, SMTP and Stripe are tested against mocks, because there were no credentials or the network blocked them.
 
-## Simulated or dependent on others
+## Depends on others
 
-- Demo cars and dealerships are invented and labelled. Their replies come from a simulator.
-- Claude, MarketCheck, Stripe and SMTP are tested only against mocks, because no credentials were available.
-- NHTSA lookups are tested only against mocks, because the build environment's network blocks `vpic.nhtsa.dot.gov` and `api.nhtsa.gov`.
-- No vehicle-history or dealership-review provider is connected.
+| Needed | For |
+|---|---|
+| Anthropic API key | Claude agents. Rules do the work until then |
+| MarketCheck key (paid) | Real inventory and prices |
+| SMTP account and domain | Account mail and messages to dealers |
+| Stripe account and prices | Paid plans |
+| Access to `vpic.nhtsa.dot.gov` and `api.nhtsa.gov` | VIN decoding and recalls |
+| Vehicle-history contract | Accident history, unknown until then |
+| Attorney | Terms, privacy policy, state rules, automated negotiation |
+| Signing certificates | Desktop installs without warnings |
+| Server and domain | A public deployment |
 
-## Where to resume
+## Known defects and limits
 
-1. `npm install`, then `npx next build` in `apps/web`, and fix what it reports.
-2. Write the missing web pages against the types in `packages/shared-types/src/index.ts`.
-3. Run the whole backend suite: `cd backend && uv sync && .venv/bin/pytest -n 6`. It needs PostgreSQL with a `dealerdefense_test` database and a role that can create databases, plus `tesseract-ocr`.
-4. Continue with the desktop app, browser tests, Docker, CI and documentation.
+- No defects are known in tested behaviour.
+- No second factor at sign-in.
+- State tax and fee rules come from secondary sources, and local taxes are not looked up.
+- Dealership reviews have no source.
+- Desktop notifications were tested up to the call that shows them, not on a screen.
+- The desktop app has no automatic update.
+
+## Test results
+
+| Suite | Result |
+|---|---|
+| Backend | 249 passed on Python 3.12 |
+| Frontend units | 30 passed |
+| Browser and desktop | All passed: workflow, security, every page on desktop and phone, desktop app |
+| Lint, types, dependency audit | Clean, no known high-severity vulnerabilities |
+| Load, 20 buyers at once | 2,294 requests, none failed, 95% of each kind under 0.13 seconds |
+
+## Definition of done
+
+| Condition | State |
+|---|---|
+| 1. Web app builds | Yes |
+| 2. Desktop app builds on supported platforms | Linux yes, Windows and macOS through the Release workflow |
+| 3. Authentication works | Yes |
+| 4. Vehicle research works through configured providers | Only demonstration data so far |
+| 5. Pricing is reproducible | Yes |
+| 6. Dealership comparison works | Yes |
+| 7. AI negotiation stays within its authorization | Yes with mocks, not yet with real Claude |
+| 8. Document auditing works | Yes with rules, not yet with real Claude |
+| 9. Financing calculations work | Yes |
+| 10. User data is isolated | Yes |
+| 11. Automated tests pass | Yes |
+| 12. Deployment instructions verified | On one machine, not on a public server |
+| 13. Integration limits documented | Yes |
+| 14. No critical security issue open | None known, no outside test done |
+
+## Remaining
+
+The list before a public release is in [docs/ROADMAP.md](docs/ROADMAP.md).
