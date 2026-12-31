@@ -105,3 +105,31 @@ def test_whole_buying_journey(pro):
     assert "Paint protection" in text and '"is_simulated":true' in text.replace(" ", "")
     dash = pro.get("/dashboard")
     assert dash["savings"]["verified"] is None and dash["best_offers"] and dash["document_alerts"]
+
+
+def test_simultaneous_searches_neither_fail_nor_duplicate(pro, db):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from sqlalchemy import func, select, update
+
+    from dealerdefense.core.db import session_factory
+    from dealerdefense.models import Listing, PriceObservation
+    from dealerdefense.schemas.api import SearchCriteria
+    from dealerdefense.services import vehicles
+
+    def run(i):
+        with session_factory()() as s:
+            return len(vehicles.search(s, SearchCriteria(make="Honda", zip_code="60601", radius=500, sort="price" if i % 2 else "mileage"), None)["listings"])
+
+    # The two sort orders return different pages of cars, so load both before counting.
+    expected = [run(0), run(1)]
+    count = lambda m: db.scalar(select(func.count()).select_from(m))  # noqa: E731
+    before = count(Listing), count(PriceObservation)
+    # Every row looks changed, so all of the searches write.
+    db.execute(update(Listing).values(exterior_color="Old"))
+    db.commit()
+    with ThreadPoolExecutor(8) as pool:
+        found = list(pool.map(run, range(16)))
+    assert found == expected * 8 and min(expected) > 0
+    db.rollback()
+    assert (count(Listing), count(PriceObservation)) == before

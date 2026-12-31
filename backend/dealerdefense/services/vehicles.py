@@ -62,27 +62,53 @@ def distance(dealer: Dealership | None, origin: tuple[float, float] | None) -> f
     return round(miles_between(origin, here), 1) if here else None  # type: ignore[arg-type]
 
 
-def upsert_dealer(db: Session, source: str, d: NormalizedDealer, is_demo: bool) -> uuid.UUID:
-    values = {k: getattr(d, k) for k in ("name", "street", "city", "state", "zip_code", "latitude", "longitude", "phone", "email", "website")}
-    stmt = insert(Dealership).values(source=source, external_id=d.external_id, is_demo=is_demo, **values)
-    return db.scalars(stmt.on_conflict_do_update(index_elements=["source", "external_id"], set_=values).returning(Dealership.id)).one()
+_DEALER_FIELDS = ("name", "street", "city", "state", "zip_code", "latitude", "longitude", "phone", "email", "website")
+FRESH = timedelta(hours=1)
 
 
-def upsert_listing(db: Session, source: str, n: NormalizedListing, is_demo: bool) -> uuid.UUID:
-    dealer_id = upsert_dealer(db, source, n.dealer, is_demo) if n.dealer else None
-    old_price = db.scalar(select(Listing.price).where(Listing.source == source, Listing.external_id == n.external_id))
-    known = {k: v for k, v in n.fields.items() if v is not None}
-    provenance = {k: {"level": (n.levels.get(k, Provenance.unknown)).value, "source": source} for k in known}
-    values = {**n.fields, "dealership_id": dealer_id, "provenance": provenance, "last_seen_at": utcnow()}
-    stmt = insert(Listing).values(source=source, external_id=n.external_id, is_demo=is_demo, **values)
-    listing_id = db.scalars(stmt.on_conflict_do_update(index_elements=["source", "external_id"], set_=values).returning(Listing.id)).one()
-    price = n.fields.get("price")
-    if old_price is None:
-        for when, p in n.history:
-            db.add(PriceObservation(listing_id=listing_id, price=p, source=source, observed_at=when))
-    if price is not None and price != old_price:
-        db.add(PriceObservation(listing_id=listing_id, price=price, mileage=n.fields.get("mileage"), source=source))
-    return listing_id
+def _store_dealers(db: Session, source: str, dealers: dict[str, NormalizedDealer], is_demo: bool) -> dict[str, uuid.UUID]:
+    known = {d.external_id: d for d in db.scalars(select(Dealership).where(Dealership.source == source, Dealership.external_id.in_(dealers)))}
+    out: dict[str, uuid.UUID] = {}
+    for key in sorted(dealers):
+        values = {k: getattr(dealers[key], k) for k in _DEALER_FIELDS}
+        old = known.get(key)
+        if old and all(getattr(old, k) == v for k, v in values.items()):
+            out[key] = old.id
+            continue
+        stmt = insert(Dealership).values(source=source, external_id=key, is_demo=is_demo, **values)
+        out[key] = db.scalars(stmt.on_conflict_do_update(index_elements=["source", "external_id"], set_=values).returning(Dealership.id)).one()
+    return out
+
+
+def store_listings(db: Session, source: str, rows: list[NormalizedListing], is_demo: bool) -> list[uuid.UUID]:
+    """Saves provider results and returns their ids in the same order.
+
+    Unchanged rows are not written again, so shoppers looking at the same cars do not wait for each other.
+    The rest are written in one fixed order, so two searches at once cannot deadlock.
+    """
+    dealer_ids = _store_dealers(db, source, {r.dealer.external_id: r.dealer for r in rows if r.dealer}, is_demo)
+    unique = {r.external_id: r for r in rows}
+    known = {x.external_id: x for x in db.scalars(select(Listing).where(Listing.source == source, Listing.external_id.in_(unique)))}
+    now, ids = utcnow(), {}
+    for key in sorted(unique):
+        n, old = unique[key], known.get(key)
+        dealer_id = dealer_ids[n.dealer.external_id] if n.dealer else None
+        if old and old.last_seen_at > now - FRESH and old.dealership_id == dealer_id and all(getattr(old, k) == v for k, v in n.fields.items()):
+            ids[key] = old.id
+            continue
+        old_price = old.price if old else None
+        present = {k: v for k, v in n.fields.items() if v is not None}
+        provenance = {k: {"level": (n.levels.get(k, Provenance.unknown)).value, "source": source} for k in present}
+        values = {**n.fields, "dealership_id": dealer_id, "provenance": provenance, "last_seen_at": now}
+        stmt = insert(Listing).values(source=source, external_id=key, is_demo=is_demo, **values)
+        ids[key] = db.scalars(stmt.on_conflict_do_update(index_elements=["source", "external_id"], set_=values).returning(Listing.id)).one()
+        price = n.fields.get("price")
+        if old_price is None:
+            for when, p in n.history:
+                db.add(PriceObservation(listing_id=ids[key], price=p, source=source, observed_at=when))
+        if price is not None and price != old_price:
+            db.add(PriceObservation(listing_id=ids[key], price=price, mileage=n.fields.get("mileage"), source=source))
+    return [ids[r.external_id] for r in rows]
 
 
 def _call(provider: InventoryProvider, criteria: SearchCriteria, user_id: uuid.UUID | None) -> tuple[list[NormalizedListing], int]:
@@ -107,7 +133,7 @@ def search(db: Session, criteria: SearchCriteria, user_id: uuid.UUID | None) -> 
         except ProviderError as exc:
             errors.append({"provider": provider.name, "message": exc.message})
             continue
-        ids += [upsert_listing(db, provider.name, r, provider.is_demo) for r in rows]
+        ids += store_listings(db, provider.name, rows, provider.is_demo)
         total += count
         sources.append({"provider": provider.name, "count": count, "is_demo": provider.is_demo})
     if errors and not sources:
@@ -140,8 +166,7 @@ def find_comparables(db: Session, listing: Listing, user: User, zip_code: str | 
                     continue  # Demo prices never influence a real valuation.
                 try:
                     rows, _ = _call(provider, criteria, user.id)
-                    for r in rows:
-                        upsert_listing(db, provider.name, r, provider.is_demo)
+                    store_listings(db, provider.name, rows, provider.is_demo)
                     cache_set(key, True, 6 * 3600)
                 except ProviderError as exc:
                     notes.append(exc.message)

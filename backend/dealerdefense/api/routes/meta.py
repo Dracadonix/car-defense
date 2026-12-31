@@ -5,18 +5,22 @@ from typing import Any
 
 import redis
 from fastapi import APIRouter, Request, Response
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from sqlalchemy import text
+from prometheus_client import CONTENT_TYPE_LATEST, Gauge, generate_latest
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from ...core.cache import get_store
 from ...core.config import get_settings
+from ...core.db import utcnow
 from ...core.errors import NotFound
 from ...integrations.vehicles import inventory_providers
+from ...models import Job
 from ...services.state_rules import rules
 from ..deps import CurrentUser, Db
 
 router = APIRouter(tags=["meta"])
+JOBS = Gauge("dd_jobs", "Background jobs by state", ["status"])
+JOB_LAG = Gauge("dd_job_lag_seconds", "How long the most overdue job has waited. Growth means the worker is down or too slow.")
 
 
 @router.get("/health/live")
@@ -41,11 +45,16 @@ def ready(db: Db, response: Response) -> dict[str, Any]:
 
 
 @router.get("/metrics", include_in_schema=False)
-def metrics(request: Request) -> Response:
+def metrics(request: Request, db: Db) -> Response:
     token = get_settings().metrics_token
     given = request.headers.get("authorization", "").removeprefix("Bearer ")
     if token is None or not secrets.compare_digest(given.encode(), token.get_secret_value().encode()):
         raise NotFound("Not found")
+    JOBS.clear()
+    for status, count in db.execute(select(Job.status, func.count()).group_by(Job.status)):
+        JOBS.labels(status).set(count)
+    due = db.scalar(select(func.min(Job.run_at)).where(Job.status == "queued"))
+    JOB_LAG.set(max((utcnow() - due).total_seconds(), 0) if due else 0)
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
