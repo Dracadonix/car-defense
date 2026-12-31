@@ -22,7 +22,7 @@ Updated 2026-12-31. **Not production-ready.** The software is built and tested a
 
 - `scripts/restore.sh` itself. The restore above was done by hand with the same tools.
 - The Prometheus and ClamAV containers. The metrics endpoint and the scanner protocol are tested.
-- Windows and macOS desktop packages, until the Release workflow has built them. Nobody has opened either one.
+- The Windows and macOS desktop packages. GitHub builds them without errors, but nobody has installed or opened either one.
 - Error reporting to Sentry.
 
 ## Simulated
@@ -68,7 +68,7 @@ Updated 2026-12-31. **Not production-ready.** The software is built and tested a
 | Condition | State |
 |---|---|
 | 1. Web app builds | Yes |
-| 2. Desktop app builds on supported platforms | Linux yes, Windows and macOS through the Release workflow |
+| 2. Desktop app builds on supported platforms | Yes, on Windows, macOS and Linux. Only the Linux one has been opened |
 | 3. Authentication works | Yes |
 | 4. Vehicle research works through configured providers | Only demonstration data so far |
 | 5. Pricing is reproducible | Yes |
